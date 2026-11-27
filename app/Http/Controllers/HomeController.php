@@ -25,7 +25,7 @@ class HomeController extends Controller
             $total_folder = Kategori::count();
 
             // 2. Ambil Semua Arsip Global
-            $semua_arsip = Arsip::orderBy('created_at', 'desc')->get();
+            $semua_arsip = Arsip::with(['user', 'kategori', 'subbagian'])->orderBy('created_at', 'desc')->get();
             $total_arsip = $semua_arsip->count();
 
             // 3. Kelompokkan berdasarkan Status Retensi JRA Global
@@ -36,13 +36,15 @@ class HomeController extends Controller
             // 4. Ambil 5 Arsip Terakhir Global
             $arsip_terbaru = $semua_arsip->take(5);
 
-            // 5. Data Chart: Jumlah arsip per subbagian
-            $kategoris_chart = \App\Subbagian::withCount('arsips')->get()->map(function($subbag) {
-                return (object)[
-                    'nama_kategori' => $subbag->nama_subbag,
-                    'arsips_count' => $subbag->arsips_count
-                ];
-            });
+            // 5. Data Chart: Jumlah arsip per subbagian (digabung per nama_subbag)
+            $kategoris_chart = \App\Subbagian::withCount('arsips')->get()
+                ->groupBy('nama_subbag')
+                ->map(function($group, $nama_subbag) {
+                    return (object)[
+                        'nama_kategori' => $nama_subbag,
+                        'arsips_count' => $group->sum('arsips_count')
+                    ];
+                })->values();
 
             // 6. Riwayat Aktivitas Global
             $riwayat_dashboard = RiwayatAktivitas::with('user')
@@ -55,7 +57,7 @@ class HomeController extends Controller
             $total_folder = Kategori::where('subbag_id', $subbag_id)->count();
 
             // 2. Ambil Semua Arsip milik Subbagian
-            $semua_arsip = Arsip::where('subbag_id', $subbag_id)->orderBy('created_at', 'desc')->get();
+            $semua_arsip = Arsip::with(['user', 'kategori', 'subbagian'])->where('subbag_id', $subbag_id)->orderBy('created_at', 'desc')->get();
             $total_arsip = $semua_arsip->count();
 
             // 3. Kelompokkan berdasarkan Status Retensi JRA

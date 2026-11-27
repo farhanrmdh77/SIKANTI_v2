@@ -306,6 +306,10 @@
                         <i class="fa-solid fa-upload mr-1"></i> Import Excel
                     </button>
 
+                    <button type="button" class="btn btn-sm shadow-sm" style="background-color: #6366f1; color: #ffffff; border-radius: 8px; padding: 8px 15px; font-size: 0.85rem; font-weight: 600; white-space: nowrap; text-decoration: none; border: none; transition: 0.3s;" onmouseover="this.style.backgroundColor='#4f46e5'; this.style.transform='translateY(-2px)'" onmouseout="this.style.backgroundColor='#6366f1'; this.style.transform='translateY(0)'" data-toggle="modal" data-target="#riwayatUploadModal">
+                        <i class="fa-solid fa-clock-rotate-left mr-1"></i> Riwayat Upload
+                    </button>
+
                     <span id="badgeTotal" class="badge" style="background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; padding: 8px 15px; border-radius: 8px; font-weight: 600; font-size: 0.85rem;">
                         Total: {{ method_exists($arsips, 'total') ? $arsips->total() : $arsips->count() }}
                     </span>
@@ -429,8 +433,11 @@
                                                 {{ $arsip->nama_arsip }}
                                             </a>
                                             <div class="d-flex flex-wrap align-items-center" style="gap: 4px;">
-                                                <span class="badge-modern badge-gray">{{ Auth::user()->subbagian->kode_klasifikasi }}.{{ $arsip->nomor_dokumen }}</span>
+                                                <span class="badge-modern badge-gray">{{ $arsip->prefix_klasifikasi }}.{{ $arsip->nomor_dokumen }}</span>
                                                 <span class="badge-modern badge-blue"><i class="fa-solid fa-location-dot mr-1" style="font-size: 0.55rem;"></i>{{ $arsip->lokasi_fisik ?? 'Belum Diatur' }}</span>
+                                                <span class="badge-modern badge-gray" title="Diupload oleh {{ $arsip->user->name ?? 'Admin' }} pada {{ $arsip->created_at->format('d/m/Y H:i') }} WIB">
+                                                    <i class="fa-regular fa-user mr-1" style="font-size: 0.55rem;"></i>{{ $arsip->user->name ?? 'Admin' }} • {{ $arsip->created_at->format('d/m/Y H:i') }}
+                                                </span>
                                             </div>
                                         </div>
                                     </div>
@@ -906,6 +913,59 @@
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Riwayat Upload -->
+<div class="modal fade" id="riwayatUploadModal" tabindex="-1" role="dialog" aria-labelledby="riwayatUploadModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header bg-white px-4 pt-4 pb-3 border-bottom">
+                <div>
+                    <h5 class="modal-title font-weight-bold mb-0" style="color: #0f172a; font-family: 'Poppins', sans-serif;">
+                        <i class="fa-solid fa-clock-rotate-left text-primary mr-2"></i> Riwayat Upload Dokumen & Data
+                    </h5>
+                    <small class="text-muted">Catatan siapa yang mengupload dokumen atau data massal beserta jumlah, jam, dan tanggal.</small>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" style="background: #f1f5f9; border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; opacity: 1; color: #64748b;">&times;</button>
+            </div>
+            <div class="modal-body px-4 py-3" style="max-height: 420px; overflow-y: auto;">
+                @php \Carbon\Carbon::setLocale('id'); @endphp
+                @forelse($riwayat_uploads ?? [] as $log)
+                    <div class="p-3 mb-2 rounded d-flex align-items-start justify-content-between" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+                        <div class="d-flex align-items-start pr-3">
+                            <div class="mr-3 d-flex align-items-center justify-content-center font-weight-bold text-primary" style="width: 38px; height: 38px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe; flex-shrink: 0; font-size: 0.85rem;">
+                                {{ strtoupper(substr($log->user->name ?? 'AD', 0, 2)) }}
+                            </div>
+                            <div>
+                                <div class="font-weight-bold text-dark" style="font-size: 0.9rem;">
+                                    {{ $log->user->name ?? 'Admin' }}
+                                    <span class="badge-modern badge-blue ml-1">{{ $log->user->role ?? 'Admin' }}</span>
+                                </div>
+                                <div class="text-secondary mt-1" style="font-size: 0.82rem; line-height: 1.5;">
+                                    {{ $log->deskripsi }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right flex-shrink-0">
+                            <span class="badge-modern badge-green"><i class="fa-regular fa-clock mr-1"></i>{{ $log->created_at->format('H:i') }} WIB</span>
+                            <small class="d-block text-muted font-weight-bold mt-1" style="font-size: 0.72rem;">{{ $log->created_at->isoFormat('D MMM Y') }}</small>
+                        </div>
+                    </div>
+                @empty
+                    <div class="text-center py-4">
+                        <i class="fa-solid fa-clock-rotate-left mb-2" style="font-size: 2rem; color: #cbd5e1;"></i>
+                        <p class="text-muted small mb-0">Belum ada riwayat upload dokumen/data terbaru.</p>
+                    </div>
+                @endforelse
+            </div>
+            <div class="modal-footer px-4 py-3 bg-light border-0 d-flex justify-content-between">
+                <a href="{{ route('riwayat.index') }}" class="btn btn-sm btn-outline-primary font-weight-bold" style="border-radius: 8px;">
+                    <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> Lihat Semua Jejak Aktivitas
+                </a>
+                <button type="button" class="btn btn-secondary btn-sm font-weight-bold" data-dismiss="modal" style="border-radius: 8px;">Tutup</button>
+            </div>
         </div>
     </div>
 </div>

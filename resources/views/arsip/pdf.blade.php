@@ -40,7 +40,7 @@
             @forelse($arsips as $index => $arsip)
             <tr>
                 <td class="text-center">{{ $index + 1 }}</td>
-                <td class="text-center">{{ Auth::user()->subbagian->kode_klasifikasi }}.{{ $arsip->nomor_dokumen }}</td>
+                <td class="text-center">{{ $arsip->prefix_klasifikasi }}.{{ $arsip->nomor_dokumen }}</td>
                 <td>{{ $arsip->nama_arsip }}</td>
                 <td class="text-center">{{ $arsip->tahun_berkas ?? '-' }}</td>
                 <td class="text-center">{{ $arsip->jumlah_berkas }} Lembar</td>

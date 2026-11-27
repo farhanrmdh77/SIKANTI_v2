@@ -27,6 +27,19 @@ class Arsip extends Model
         return $this->belongsTo(Subbagian::class, 'subbag_id');
     }
 
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function getPrefixKlasifikasiAttribute()
+    {
+        if ($this->kategori && $this->kategori->nama_kategori !== 'Lainnya' && strpos($this->kategori->nama_kategori, '.') !== false) {
+            return explode('.', $this->kategori->nama_kategori)[0];
+        }
+        return optional($this->subbagian)->kode_klasifikasi ?? '-';
+    }
+
     // ========================================================
     // LOGIKA ENTERPRISE: AUTO-CALCULATE JRA (BULAN & TAHUN PRESISI)
     // ========================================================

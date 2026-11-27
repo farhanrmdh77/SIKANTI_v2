@@ -225,7 +225,7 @@
                                                 <div class="text-truncate-wrapper">
                                                     <strong class="d-block text-dark text-truncate-custom" style="font-size: 0.95rem;" title="{{ $arsip->nama_arsip }}">{{ $arsip->nama_arsip }}</strong>
                                                     <div class="d-flex flex-wrap align-items-center mt-1" style="gap: 5px;">
-                                                        <span class="badge-modern badge-gray">{{ Auth::user()->subbagian->kode_klasifikasi ?? 'XX' }}.{{ $arsip->nomor_dokumen }}</span>
+                                                        <span class="badge-modern badge-gray">{{ $arsip->prefix_klasifikasi }}.{{ $arsip->nomor_dokumen }}</span>
                                                         <span class="badge-modern badge-blue">{{ $ext ? strtoupper($ext) : 'NO FILE' }}</span>
                                                     </div>
                                                 </div>
@@ -236,7 +236,7 @@
                                             <small style="color: #64748b; font-weight: 500;">Pukul {{ $arsip->deleted_at->format('H:i') }} WIB</small>
                                         </td>
                                         <td>
-                                            <span class="font-weight-bold" style="color: #334155; font-size: 0.85rem;"><i class="fa-regular fa-user mr-1 text-muted"></i> {{ Auth::user()->name }}</span>
+                                            <span class="font-weight-bold" style="color: #334155; font-size: 0.85rem;"><i class="fa-regular fa-user mr-1 text-muted"></i> {{ $arsip->user->name ?? Auth::user()->name }}</span>
                                         </td>
                                         <td class="text-center pr-4">
                                             <div class="d-flex justify-content-center align-items-center">

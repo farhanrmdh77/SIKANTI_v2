@@ -180,7 +180,7 @@
                                         </td>
                                         <td class="align-middle">
                                             <span style="font-weight: 500; color: #334155;">{{ $u->subbagian->nama_subbag ?? '-' }}</span><br>
-                                            <small class="text-muted"><i class="fa-solid fa-tag mr-1 text-primary"></i>{{ $u->subbagian->kode_klasifikasi ?? '-' }}</small>
+                                            <small class="text-muted"><i class="fa-solid fa-tag mr-1 text-primary"></i>{{ optional($u->subbagian)->daftar_kode_klasifikasi ?? ($u->subbagian->kode_klasifikasi ?? '-') }}</small>
                                         </td>
                                         <td class="align-middle text-center" style="white-space: nowrap; width: 120px;">
                                             <div class="d-inline-flex align-items-center justify-content-center" style="gap: 8px;">
@@ -261,7 +261,7 @@
                                 <select name="subbag_id" class="form-control form-control-modern" required>
                                     <option value="" disabled selected>Pilih Subbagian...</option>
                                     @foreach($subbagians as $sub)
-                                        <option value="{{ $sub->id }}">{{ $sub->nama_subbag }} ({{ $sub->kode_klasifikasi }})</option>
+                                        <option value="{{ $sub->id }}">{{ $sub->nama_subbag }} ({{ $sub->daftar_kode_klasifikasi }})</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -323,7 +323,7 @@
                                 <label class="font-weight-bold text-muted small text-uppercase mb-2">Subbagian / Bidang</label>
                                 <select name="subbag_id" class="form-control form-control-modern" required>
                                     @foreach($subbagians as $sub)
-                                        <option value="{{ $sub->id }}" {{ $u->subbag_id == $sub->id ? 'selected' : '' }}>{{ $sub->nama_subbag }} ({{ $sub->kode_klasifikasi }})</option>
+                                        <option value="{{ $sub->id }}" {{ optional($u->subbagian)->nama_subbag == $sub->nama_subbag ? 'selected' : '' }}>{{ $sub->nama_subbag }} ({{ $sub->daftar_kode_klasifikasi }})</option>
                                     @endforeach
                                 </select>
                             </div>

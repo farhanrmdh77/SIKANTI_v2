@@ -15,12 +15,18 @@ class ArsipImport extends DefaultValueBinder implements ToModel, WithHeadingRow,
     protected $kategori_id;
     protected $subbag_id;
     protected $user_id;
+    protected $importedCount = 0;
 
     public function __construct($kategori_id, $subbag_id, $user_id)
     {
         $this->kategori_id = $kategori_id;
         $this->subbag_id = $subbag_id;
         $this->user_id = $user_id;
+    }
+
+    public function getImportedCount()
+    {
+        return $this->importedCount;
     }
 
     public function bindValue(Cell $cell, $value)
@@ -73,6 +79,8 @@ class ArsipImport extends DefaultValueBinder implements ToModel, WithHeadingRow,
                 }
             }
         }
+
+        $this->importedCount++;
 
         return new Arsip([
             'kategori_id' => $this->kategori_id,

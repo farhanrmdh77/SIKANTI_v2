@@ -238,7 +238,7 @@
                         <table class="table table-borderless table-sm mb-0" style="font-size: 0.85rem;">
                             <tr>
                                 <td width="45%" class="text-muted font-weight-bold pb-3">KODE KLASIFIKASI</td>
-                                <td class="pb-3">: <strong class="text-dark">{{ Auth::user()->subbagian->kode_klasifikasi }}.{{ $arsip->nomor_dokumen }}</strong></td>
+                                <td class="pb-3">: <strong class="text-dark">{{ $arsip->prefix_klasifikasi }}.{{ $arsip->nomor_dokumen }}</strong></td>
                             </tr>
                             <tr>
                                 <td class="text-muted font-weight-bold pb-3">NAMA BERKAS</td>
@@ -272,6 +272,10 @@
                             <tr>
                                 <td class="text-muted font-weight-bold pb-3">WARNA BERKAS</td>
                                 <td class="pb-3">: <span class="badge badge-light border">{{ $arsip->warna_berkas ?? '-' }}</span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted font-weight-bold pb-3">DIUPLOAD OLEH</td>
+                                <td class="pb-3">: <strong class="text-primary">{{ $arsip->user->name ?? 'Admin' }}</strong><br><small class="text-muted">Pada {{ $arsip->created_at->locale('id')->isoFormat('D MMMM Y') }}, pukul {{ $arsip->created_at->format('H:i') }} WIB</small></td>
                             </tr>
                         </table>
                     </div>

@@ -239,7 +239,7 @@
                                                 <option value="" disabled>-- Pilih Kode --</option>
                                                 @foreach($subbagians as $sb)
                                                     @if($sb->kode_klasifikasi)
-                                                        <option value="{{ $sb->kode_klasifikasi }}" {{ $editKode == $sb->kode_klasifikasi ? 'selected' : '' }}>{{ $sb->kode_klasifikasi }}</option>
+                                                        <option value="{{ $sb->kode_klasifikasi }}" {{ $editKode == $sb->kode_klasifikasi ? 'selected' : '' }}>{{ $sb->kode_klasifikasi }} - {{ $sb->nama_subbag }}</option>
                                                     @endif
                                                 @endforeach
                                                 <option value="Lainnya" {{ $editKode == 'Lainnya' ? 'selected' : '' }}>Lainnya</option>
@@ -305,7 +305,7 @@
                                 <option value="" disabled selected>-- Pilih Kode --</option>
                                 @foreach($subbagians as $sb)
                                     @if($sb->kode_klasifikasi)
-                                        <option value="{{ $sb->kode_klasifikasi }}">{{ $sb->kode_klasifikasi }}</option>
+                                        <option value="{{ $sb->kode_klasifikasi }}">{{ $sb->kode_klasifikasi }} - {{ $sb->nama_subbag }}</option>
                                     @endif
                                 @endforeach
                                 <option value="Lainnya">Lainnya</option>

@@ -240,7 +240,7 @@
                     <div class="d-flex justify-content-between align-items-center mb-5">
                         <h5 class="font-weight-bold mb-0" style="color: #0f172a;">Aktivitas Terkini</h5>
                         
-                        @if(Auth::user()->role == 'Admin' || empty(Auth::user()->role))
+                        @if(Auth::user()->role == 'Admin' || Auth::user()->role == 'Superadmin' || empty(Auth::user()->role))
                         <a href="{{ route('riwayat.index') }}" style="background: #f1f5f9; color: #475569; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; text-decoration: none; transition: 0.2s;">Detail</a>
                         @endif
                     </div>
@@ -257,7 +257,7 @@
                                 @endphp
                                 
                                 <li class="timeline-item {{ $timeline_color }}">
-                                    <div style="color: #94a3b8; font-size: 0.75rem; font-weight: 600; margin-bottom: 4px;">{{ $log->created_at->diffForHumans() }}</div>
+                                    <div style="color: #94a3b8; font-size: 0.75rem; font-weight: 600; margin-bottom: 4px;">{{ $log->created_at->diffForHumans() }} • {{ $log->created_at->format('d M Y, H:i') }} WIB</div>
                                     <strong style="color: #1e293b; font-size: 0.95rem; display: block; margin-bottom: 2px;">
                                         {{ $log->user->name ?? 'User Terhapus' }}
                                     </strong>
@@ -333,7 +333,7 @@
                                     </div>
                                 </td>
                                 <td>
-                                    <span style="color: #0f172a; font-weight: 700; font-size: 0.95rem; display: block;">{{ optional($arsip->subbagian)->kode_klasifikasi ?? '-' }}.{{ $arsip->nomor_dokumen }}</span>
+                                    <span style="color: #0f172a; font-weight: 700; font-size: 0.95rem; display: block;">{{ $arsip->prefix_klasifikasi }}.{{ $arsip->nomor_dokumen }}</span>
                                     <small style="color: #64748b; font-weight: 500;">{{ optional($arsip->kategori)->nama_kategori ?? 'Folder Terhapus' }}</small>
                                 </td>
                                 <td class="text-center align-middle">
@@ -351,7 +351,8 @@
                                 </td>
                                 <td>
                                     <div style="color: #1e293b; font-weight: 600; font-size: 0.9rem;">{{ $arsip->created_at->diffForHumans() }}</div>
-                                    <small style="color: #94a3b8; font-weight: 500;">{{ $arsip->created_at->format('d M Y, H:i') }} WIB</small>
+                                    <small style="color: #94a3b8; font-weight: 500; display: block;">{{ $arsip->created_at->format('d M Y, H:i') }} WIB</small>
+                                    <small style="color: #2563eb; font-weight: 600;"><i class="fa-regular fa-user mr-1"></i>{{ $arsip->user->name ?? 'Admin' }}</small>
                                 </td>
                             </tr>
                         @empty

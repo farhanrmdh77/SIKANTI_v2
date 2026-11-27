@@ -106,13 +106,13 @@
 </div>
 @endif
 
-@if($errors->any())
+@if(session('error') || $errors->any())
 <div id="elegantToast" class="custom-toast-container toast-error">
     <button class="toast-close-btn" onclick="tutupToast()"><i class="fa-solid fa-xmark"></i></button>
     <div class="toast-icon-circle"><i class="fa-solid fa-xmark"></i></div>
     <div class="toast-text-area">
         <h4>PERHATIAN!</h4>
-        <p>{{ $errors->first() }}</p>
+        <p>{{ session('error') ?? $errors->first() }}</p>
     </div>
     <div class="toast-progress-bar"></div>
 </div>
@@ -319,9 +319,9 @@
                                                 <button class="btn btn-sm btn-light text-primary" style="border-radius: 8px; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #e2e8f0;" data-toggle="modal" data-target="#modalEditSubbag{{ $subbag->id }}" title="Edit Subbagian">
                                                     <i class="fa-solid fa-edit"></i>
                                                 </button>
-                                                <form action="{{ route('subbagian.destroy', $subbag->id) }}" method="POST" class="d-inline m-0 p-0" onsubmit="return confirm('Apakah Anda yakin ingin menghapus Subbagian ini?');">
+                                                <form id="form-hapus-subbag-{{ $subbag->id }}" action="{{ route('subbagian.destroy', $subbag->id) }}" method="POST" class="d-inline m-0 p-0">
                                                     @csrf @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm btn-light text-danger" style="border-radius: 8px; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #e2e8f0;" title="Hapus Subbagian">
+                                                    <button type="button" onclick="konfirmasiHapusSubbag({{ $subbag->id }}, '{{ $subbag->kode_klasifikasi }}', '{{ $subbag->nama_subbag }}')" class="btn btn-sm btn-light text-danger" style="border-radius: 8px; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #e2e8f0;" title="Hapus Kode Klasifikasi">
                                                         <i class="fa-solid fa-trash"></i>
                                                     </button>
                                                 </form>
@@ -349,6 +349,11 @@
 </div>
 
 @if(Auth::user()->role == 'Superadmin')
+@php
+    $defaultSubbags = ['SDM', 'Keuangan', 'Hukum', 'Humas dan TU Kalan', 'Umum & IT', 'Pemeriksa'];
+    $dbSubbagNames = $subbagians->pluck('nama_subbag')->filter()->unique()->toArray();
+    $daftarSubbag = array_values(array_unique(array_merge($defaultSubbags, $dbSubbagNames)));
+@endphp
 <!-- Modal Tambah Subbag -->
 <div class="modal fade" id="modalTambahSubbag" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
@@ -366,13 +371,18 @@
                         <label class="font-weight-bold text-muted small text-uppercase mb-2">Nama Subbagian / Bidang <span class="text-danger">*</span></label>
                         <select name="nama_subbag" id="select_subbag_tambah" class="form-control form-control-modern" onchange="pilihSubbagTambah(this)" required>
                             <option value="" disabled selected>-- Pilih Subbagian / Bidang --</option>
-                            <option value="SDM" data-kode="KP">SDM</option>
-                            <option value="Keuangan" data-kode="KU">Keuangan</option>
-                            <option value="Hukum" data-kode="HK">Hukum</option>
-                            <option value="Humas dan TU Kalan" data-kode="HM">Humas dan TU Kalan</option>
-                            <option value="Umum & IT" data-kode="UM">Umum & IT</option>
-                            <option value="Pemeriksa" data-kode="PM">Pemeriksa</option>
-                            <option value="Lainnya" data-kode="">Lainnya</option>
+                            @foreach($daftarSubbag as $sbName)
+                                @php
+                                    $activeCodes = $subbagians->where('nama_subbag', $sbName)->pluck('kode_klasifikasi')->filter()->unique()->values();
+                                    $codesLabel = $activeCodes->isNotEmpty() ? ' (' . $activeCodes->implode(', ') . ')' : '';
+                                    $firstCode = $activeCodes->first() ?? '';
+                                    $rekomendasiText = $activeCodes->isNotEmpty()
+                                        ? 'Kode aktif ' . $sbName . ' saat ini: ' . $activeCodes->implode(', ')
+                                        : 'Belum ada kode klasifikasi terdaftar untuk ' . $sbName;
+                                @endphp
+                                <option value="{{ $sbName }}" data-kode="{{ $firstCode }}" data-rekomendasi="{{ $rekomendasiText }}">{{ $sbName }}{{ $codesLabel }}</option>
+                            @endforeach
+                            <option value="Lainnya" data-kode="" data-rekomendasi="">Lainnya</option>
                         </select>
                         <div id="wrapper_custom_tambah" class="mt-2" style="display: none;">
                             <input type="text" name="nama_subbag_custom" id="custom_subbag_tambah" class="form-control form-control-modern" placeholder="Ketik nama subbagian lainnya...">
@@ -381,7 +391,8 @@
                     <div class="form-group mb-0">
                         <label class="font-weight-bold text-muted small text-uppercase mb-2">Kode Klasifikasi <span class="text-danger">*</span></label>
                         <input type="text" name="kode_klasifikasi" id="kode_klasifikasi_tambah" class="form-control form-control-modern" placeholder="Contoh: KP" required style="text-transform: uppercase;">
-                        <small class="text-muted d-block mt-2">Kode klasifikasi akan menjadi identitas depan nomor arsip, e.g., <strong>KP</strong>/001/2026.</small>
+                        <small id="info_rekomendasi_kode" class="text-primary font-weight-bold d-block mt-2"></small>
+                        <small class="text-muted d-block mt-1">Kode klasifikasi akan menjadi identitas depan nomor arsip, e.g., <strong>KP</strong>.01.</small>
                     </div>
                 </div>
                 <div class="modal-footer bg-light" style="padding: 15px 25px; border-top: 1px solid #e2e8f0;">
@@ -396,7 +407,6 @@
 <!-- Modal Edit Subbag -->
 @foreach($subbagians as $subbag)
 @php
-    $daftarSubbag = ['SDM', 'Keuangan', 'Hukum', 'Humas dan TU Kalan', 'Umum & IT', 'Pemeriksa'];
     $isCustom = !in_array($subbag->nama_subbag, $daftarSubbag);
 @endphp
 <div class="modal fade" id="modalEditSubbag{{ $subbag->id }}" tabindex="-1" role="dialog" aria-hidden="true">
@@ -416,7 +426,11 @@
                         <select name="nama_subbag" class="form-control form-control-modern" onchange="pilihSubbagEdit(this, '{{ $subbag->id }}')" required>
                             <option value="" disabled>-- Pilih Subbagian / Bidang --</option>
                             @foreach($daftarSubbag as $sbName)
-                                <option value="{{ $sbName }}" {{ $subbag->nama_subbag == $sbName ? 'selected' : '' }}>{{ $sbName }}</option>
+                                @php
+                                    $activeCodesEdit = $subbagians->where('nama_subbag', $sbName)->pluck('kode_klasifikasi')->filter()->unique()->values();
+                                    $codesLabelEdit = $activeCodesEdit->isNotEmpty() ? ' (' . $activeCodesEdit->implode(', ') . ')' : '';
+                                @endphp
+                                <option value="{{ $sbName }}" {{ $subbag->nama_subbag == $sbName ? 'selected' : '' }}>{{ $sbName }}{{ $codesLabelEdit }}</option>
                             @endforeach
                             <option value="Lainnya" {{ $isCustom ? 'selected' : '' }}>Lainnya</option>
                         </select>
@@ -452,12 +466,15 @@
         const wrapper = document.getElementById('wrapper_custom_tambah');
         const customInput = document.getElementById('custom_subbag_tambah');
         const kodeInput = document.getElementById('kode_klasifikasi_tambah');
+        const infoRekomendasi = document.getElementById('info_rekomendasi_kode');
         const selectedOption = selectEl.options[selectEl.selectedIndex];
 
         if (selectEl.value === 'Lainnya') {
             wrapper.style.display = 'block';
             customInput.required = true;
             customInput.focus();
+            if (kodeInput) kodeInput.value = '';
+            if (infoRekomendasi) infoRekomendasi.textContent = '';
         } else {
             wrapper.style.display = 'none';
             customInput.required = false;
@@ -465,8 +482,12 @@
             
             // Auto-fill kode klasifikasi jika tersedia
             const autoKode = selectedOption.getAttribute('data-kode');
-            if (autoKode && kodeInput) {
-                kodeInput.value = autoKode;
+            const rekomendasi = selectedOption.getAttribute('data-rekomendasi');
+            if (kodeInput) {
+                kodeInput.value = autoKode || '';
+            }
+            if (infoRekomendasi) {
+                infoRekomendasi.textContent = rekomendasi || '';
             }
         }
     }
@@ -484,6 +505,27 @@
             customInput.required = false;
             customInput.value = '';
         }
+    }
+
+    // ========================================================
+    // SWEETALERT2 KONFIRMASI HAPUS KODE KLASIFIKASI / SUBBAGIAN
+    // ========================================================
+    function konfirmasiHapusSubbag(id, kode, namaSubbag) {
+        Swal.fire({
+            title: 'Hapus Kode Klasifikasi?',
+            html: `Apakah Anda yakin ingin menghapus kode klasifikasi <strong>${kode}</strong> dari subbagian <strong>${namaSubbag}</strong>?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444',
+            cancelButtonColor: '#cbd5e1',
+            confirmButtonText: '<i class="fa-solid fa-trash-can mr-1"></i> Ya, Hapus',
+            cancelButtonText: 'Batal',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('form-hapus-subbag-' + id).submit();
+            }
+        });
     }
 
     // ========================================================

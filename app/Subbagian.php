@@ -26,4 +26,15 @@ class Subbagian extends Model
     {
         return $this->hasMany(Arsip::class, 'subbag_id', 'id');
     }
+
+    // Mengambil seluruh kode klasifikasi yang terdaftar pada nama subbagian yang sama (1-to-Many)
+    public function getDaftarKodeKlasifikasiAttribute()
+    {
+        return self::where('nama_subbag', $this->nama_subbag)
+            ->whereNotNull('kode_klasifikasi')
+            ->orderBy('id', 'asc')
+            ->pluck('kode_klasifikasi')
+            ->unique()
+            ->implode(', ');
+    }
 }

@@ -23,7 +23,7 @@ class ArsipController extends Controller
     {
         $kategori = Kategori::where('subbag_id', Auth::user()->subbag_id)->findOrFail($kategori_id);
         
-        $arsips = Arsip::where('kategori_id', $kategori_id)->latest();
+        $arsips = Arsip::with(['user', 'kategori', 'subbagian'])->where('kategori_id', $kategori_id)->latest();
 
         if ($request->filled('search')) {
             $arsips->where(function($q) use ($request) {
@@ -54,7 +54,15 @@ class ArsipController extends Controller
             $arsips->setCollection($filteredCollection);
         }
 
-        return view('arsip.index', compact('kategori', 'arsips'));
+        $riwayat_uploads = \App\RiwayatAktivitas::with('user')
+            ->where('subbag_id', Auth::user()->subbag_id)
+            ->where('tipe_aksi', 'CREATE')
+            ->where('deskripsi', 'like', '%mengupload%')
+            ->latest()
+            ->take(15)
+            ->get();
+
+        return view('arsip.index', compact('kategori', 'arsips', 'riwayat_uploads'));
     }
 
     public function create($kategori_id)
@@ -107,13 +115,14 @@ class ArsipController extends Controller
         ]);
 
         // ==========================================
-        // REKAM AKTIVITAS: CREATE DOKUMEN
+        // REKAM AKTIVITAS: CREATE / UPLOAD DOKUMEN
         // ==========================================
+        $waktu = \Carbon\Carbon::now()->locale('id');
         \App\RiwayatAktivitas::create([
             'user_id' => Auth::user()->id,
             'subbag_id' => Auth::user()->subbag_id,
             'tipe_aksi' => 'CREATE',
-            'deskripsi' => 'Mengunggah dokumen baru: ' . $request->nama_arsip
+            'deskripsi' => 'Telah mengupload 1 file/data dokumen ("' . $request->nama_arsip . '") ke folder ' . $kategori->nama_kategori . ' pada pukul ' . $waktu->format('H:i') . ' WIB, tanggal ' . $waktu->isoFormat('D MMMM Y') . '.'
         ]);
 
         return redirect()->back()->with('success', 'Registrasi dokumen berhasil diamankan di brankas!');
@@ -133,7 +142,7 @@ class ArsipController extends Controller
     public function show($kategori_id, $id)
     {
         $kategori = Kategori::where('subbag_id', Auth::user()->subbag_id)->findOrFail($kategori_id);
-        $arsip = Arsip::where('subbag_id', Auth::user()->subbag_id)->findOrFail($id);
+        $arsip = Arsip::with(['user', 'kategori', 'subbagian'])->where('subbag_id', Auth::user()->subbag_id)->findOrFail($id);
         
         return view('arsip.show', compact('kategori', 'arsip'));
     }
@@ -337,8 +346,23 @@ class ArsipController extends Controller
         $kategori = Kategori::where('subbag_id', Auth::user()->subbag_id)->findOrFail($kategori_id);
 
         try {
-            Excel::import(new ArsipImport($kategori->id, Auth::user()->subbag_id, Auth::id()), $request->file('file_excel'));
-            return back()->with('success', 'Data arsip berhasil diimpor!');
+            $import = new ArsipImport($kategori->id, Auth::user()->subbag_id, Auth::id());
+            Excel::import($import, $request->file('file_excel'));
+            $jumlah = $import->getImportedCount();
+            $jumlahFormatted = number_format($jumlah, 0, ',', '.');
+            $waktu = \Carbon\Carbon::now()->locale('id');
+
+            // ==========================================
+            // REKAM AKTIVITAS: IMPORT / UPLOAD DATA MASSAL
+            // ==========================================
+            \App\RiwayatAktivitas::create([
+                'user_id' => Auth::user()->id,
+                'subbag_id' => Auth::user()->subbag_id,
+                'tipe_aksi' => 'CREATE',
+                'deskripsi' => 'Telah mengupload ' . $jumlahFormatted . ' file/data arsip ke folder ' . $kategori->nama_kategori . ' pada pukul ' . $waktu->format('H:i') . ' WIB, tanggal ' . $waktu->isoFormat('D MMMM Y') . '.'
+            ]);
+
+            return back()->with('success', Auth::user()->name . ' berhasil mengupload ' . $jumlahFormatted . ' file/data arsip pada ' . $waktu->format('H:i') . ' WIB, ' . $waktu->isoFormat('D MMMM Y') . '!');
         } catch (\Exception $e) {
             return back()->with('error', 'Gagal mengimpor data: ' . $e->getMessage());
         }

@@ -28,7 +28,12 @@ class KategoriController extends Controller
         }
 
         $kategoris = $query->orderBy('nama_kategori', 'asc')->get();
-        $subbagians = Subbagian::whereNotNull('kode_klasifikasi')->get();
+        $userSubbagNama = optional(Auth::user()->subbagian)->nama_subbag;
+        $subbagians = Subbagian::whereNotNull('kode_klasifikasi')
+            ->orderByRaw('CASE WHEN nama_subbag = ? THEN 0 ELSE 1 END', [$userSubbagNama])
+            ->orderBy('nama_subbag', 'asc')
+            ->orderBy('kode_klasifikasi', 'asc')
+            ->get();
         
         return view('kategori.index', compact('kategoris', 'subbagians'));
     }

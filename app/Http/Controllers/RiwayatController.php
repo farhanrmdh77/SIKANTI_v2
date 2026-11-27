@@ -18,7 +18,7 @@ class RiwayatController extends Controller
         // Hapus riwayat yang sudah lebih dari 30 hari untuk mencegah data terlalu menumpuk
         RiwayatAktivitas::where('created_at', '<', now()->subDays(30))->delete();
 
-        $query = RiwayatAktivitas::with('user')->latest();
+        $query = RiwayatAktivitas::with('user.subbagian')->latest();
 
         // Jika bukan superadmin, batasi hanya riwayat di subbagiannya sendiri
         if (Auth::user()->role !== 'Superadmin') {

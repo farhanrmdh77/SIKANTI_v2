@@ -94,10 +94,24 @@ class SubbagianController extends Controller
     public function destroy($id)
     {
         $subbagian = \App\Subbagian::findOrFail($id);
-        
-        // Prevent deletion if there are users associated with it
-        if ($subbagian->users()->count() > 0 || $subbagian->arsips()->count() > 0) {
-            return redirect()->route('pengaturan.index')->with('error', 'Tidak dapat menghapus Subbagian karena masih memiliki Pengguna atau Arsip yang tertaut.');
+
+        // Cek apakah masih ada kode klasifikasi lain di subbagian yang sama
+        $otherSubbag = \App\Subbagian::where('nama_subbag', $subbagian->nama_subbag)
+            ->where('id', '!=', $subbagian->id)
+            ->orderBy('id', 'asc')
+            ->first();
+
+        if ($otherSubbag) {
+            // Pindahkan relasi pengguna, folder, arsip, dan riwayat ke record subbagian yang masih aktif
+            \App\User::where('subbag_id', $subbagian->id)->update(['subbag_id' => $otherSubbag->id]);
+            \App\Kategori::withTrashed()->where('subbag_id', $subbagian->id)->update(['subbag_id' => $otherSubbag->id]);
+            \App\Arsip::withTrashed()->where('subbag_id', $subbagian->id)->update(['subbag_id' => $otherSubbag->id]);
+            \App\RiwayatAktivitas::where('subbag_id', $subbagian->id)->update(['subbag_id' => $otherSubbag->id]);
+        } else {
+            // Jika ini satu-satunya kode klasifikasi terakhir untuk subbagian tersebut, cegah penghapusan bila masih ada user/arsip
+            if ($subbagian->users()->count() > 0 || $subbagian->arsips()->count() > 0) {
+                return redirect()->route('pengaturan.index')->with('error', 'Tidak dapat menghapus kode klasifikasi terakhir karena Subbagian ini masih memiliki Pengguna atau Arsip yang tertaut.');
+            }
         }
 
         $subbagian->delete();

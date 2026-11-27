@@ -211,7 +211,8 @@
 
                             <tr>
                                 <td class="pl-4">
-                                    <div class="font-weight-bold" style="color: #475569; font-size: 0.85rem;"><i class="fa-regular fa-clock mr-1 text-muted"></i> {{ $log->created_at->format('H:i') }} WIB</div>
+                                    <div class="font-weight-bold" style="color: #0f172a; font-size: 0.85rem;"><i class="fa-regular fa-clock mr-1 text-primary"></i> {{ $log->created_at->format('H:i') }} WIB</div>
+                                    <small style="color: #64748b; font-weight: 600; font-size: 0.75rem;">{{ $log->created_at->isoFormat('D MMM Y') }}</small>
                                 </td>
                                 <td>
                                     <div class="d-flex align-items-center">
@@ -219,7 +220,12 @@
                                             {{ strtoupper(substr($log->user->name ?? '?', 0, 2)) }}
                                         </div>
                                         <div>
-                                            <strong class="d-block text-dark" style="font-size: 0.9rem;">{{ $log->user->name ?? 'User Terhapus' }}</strong>
+                                            <strong class="d-block text-dark" style="font-size: 0.9rem;">
+                                                {{ $log->user->name ?? 'User Terhapus' }}
+                                                @if(optional(optional($log->user)->subbagian)->nama_subbag)
+                                                    <span class="badge-modern badge-blue ml-1" style="padding: 2px 8px; font-size: 0.65rem;">{{ $log->user->subbagian->nama_subbag }}</span>
+                                                @endif
+                                            </strong>
                                             <small style="color: #64748b; font-weight: 500;">{{ $log->user->email ?? 'Sistem BPK' }}</small>
                                         </div>
                                     </div>

@@ -29,7 +29,7 @@
         @forelse($arsips as $index => $arsip)
         <tr>
             <td style="text-align: center; border: 1px solid #000;">{{ $index + 1 }}</td>
-            <td style="text-align: center; border: 1px solid #000;">{{ Auth::user()->subbagian->kode_klasifikasi }}.{{ $arsip->nomor_dokumen }}</td>
+            <td style="text-align: center; border: 1px solid #000;">{{ $arsip->prefix_klasifikasi }}.{{ $arsip->nomor_dokumen }}</td>
             <td style="border: 1px solid #000;">{{ $arsip->nama_arsip }}</td>
             <td style="text-align: center; border: 1px solid #000;">{{ $arsip->tahun_berkas ?? '-' }}</td>
             <td style="text-align: center; border: 1px solid #000;">{{ $arsip->jumlah_berkas }}</td>

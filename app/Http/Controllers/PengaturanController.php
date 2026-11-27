@@ -25,7 +25,7 @@ class PengaturanController extends Controller
         
         $subbagians = collect();
         if (Auth::user()->role == 'Superadmin') {
-            $subbagians = Subbagian::all();
+            $subbagians = Subbagian::orderBy('id', 'asc')->get();
         }
 
         return view('pengaturan.index', compact('pengaturan', 'subbagians'));

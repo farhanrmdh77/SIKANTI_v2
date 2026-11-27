@@ -57,7 +57,7 @@
                         <option value="SDM">SDM</option>
                         <option value="Keuangan">Keuangan</option>
                         <option value="Hukum">Hukum</option>
-                        <option value="Humas TU & Kalan">Humas TU & Kalan</option>
+                        <option value="Humas dan TU Kalan">Humas dan TU Kalan</option>
                         <option value="Umum & IT">Umum & IT</option>
                         <option value="Pemeriksa">Pemeriksa</option>
                     </select>
