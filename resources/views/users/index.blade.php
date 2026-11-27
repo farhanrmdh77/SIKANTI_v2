@@ -257,7 +257,7 @@
                         </div>
                         <div class="col-md-6">
                             <div class="form-group mb-3">
-                                <label class="font-weight-bold text-muted small text-uppercase mb-2">Subbagian / Bidang</label>
+                                <label class="font-weight-bold text-muted small text-uppercase mb-2">Subbagian</label>
                                 <select name="subbag_id" class="form-control form-control-modern" required>
                                     <option value="" disabled selected>Pilih Subbagian...</option>
                                     @foreach($subbagians as $sub)
@@ -320,7 +320,7 @@
                         </div>
                         <div class="col-md-6">
                             <div class="form-group mb-3">
-                                <label class="font-weight-bold text-muted small text-uppercase mb-2">Subbagian / Bidang</label>
+                                <label class="font-weight-bold text-muted small text-uppercase mb-2">Subbagian</label>
                                 <select name="subbag_id" class="form-control form-control-modern" required>
                                     @foreach($subbagians as $sub)
                                         <option value="{{ $sub->id }}" {{ optional($u->subbagian)->nama_subbag == $sub->nama_subbag ? 'selected' : '' }}>{{ $sub->nama_subbag }} ({{ $sub->daftar_kode_klasifikasi }})</option>

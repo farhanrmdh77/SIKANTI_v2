@@ -368,19 +368,18 @@
                 @csrf
                 <div class="modal-body p-4">
                     <div class="form-group mb-3">
-                        <label class="font-weight-bold text-muted small text-uppercase mb-2">Nama Subbagian / Bidang <span class="text-danger">*</span></label>
+                        <label class="font-weight-bold text-muted small text-uppercase mb-2">Nama Subbagian <span class="text-danger">*</span></label>
                         <select name="nama_subbag" id="select_subbag_tambah" class="form-control form-control-modern" onchange="pilihSubbagTambah(this)" required>
-                            <option value="" disabled selected>-- Pilih Subbagian / Bidang --</option>
+                            <option value="" disabled selected>-- Pilih Subbagian --</option>
                             @foreach($daftarSubbag as $sbName)
                                 @php
                                     $activeCodes = $subbagians->where('nama_subbag', $sbName)->pluck('kode_klasifikasi')->filter()->unique()->values();
-                                    $codesLabel = $activeCodes->isNotEmpty() ? ' (' . $activeCodes->implode(', ') . ')' : '';
                                     $firstCode = $activeCodes->first() ?? '';
                                     $rekomendasiText = $activeCodes->isNotEmpty()
                                         ? 'Kode aktif ' . $sbName . ' saat ini: ' . $activeCodes->implode(', ')
                                         : 'Belum ada kode klasifikasi terdaftar untuk ' . $sbName;
                                 @endphp
-                                <option value="{{ $sbName }}" data-kode="{{ $firstCode }}" data-rekomendasi="{{ $rekomendasiText }}">{{ $sbName }}{{ $codesLabel }}</option>
+                                <option value="{{ $sbName }}" data-kode="{{ $firstCode }}" data-rekomendasi="{{ $rekomendasiText }}">{{ $sbName }}</option>
                             @endforeach
                             <option value="Lainnya" data-kode="" data-rekomendasi="">Lainnya</option>
                         </select>
@@ -422,15 +421,11 @@
                 @csrf @method('PUT')
                 <div class="modal-body p-4">
                     <div class="form-group mb-3">
-                        <label class="font-weight-bold text-muted small text-uppercase mb-2">Nama Subbagian / Bidang <span class="text-danger">*</span></label>
+                        <label class="font-weight-bold text-muted small text-uppercase mb-2">Nama Subbagian <span class="text-danger">*</span></label>
                         <select name="nama_subbag" class="form-control form-control-modern" onchange="pilihSubbagEdit(this, '{{ $subbag->id }}')" required>
-                            <option value="" disabled>-- Pilih Subbagian / Bidang --</option>
+                            <option value="" disabled>-- Pilih Subbagian --</option>
                             @foreach($daftarSubbag as $sbName)
-                                @php
-                                    $activeCodesEdit = $subbagians->where('nama_subbag', $sbName)->pluck('kode_klasifikasi')->filter()->unique()->values();
-                                    $codesLabelEdit = $activeCodesEdit->isNotEmpty() ? ' (' . $activeCodesEdit->implode(', ') . ')' : '';
-                                @endphp
-                                <option value="{{ $sbName }}" {{ $subbag->nama_subbag == $sbName ? 'selected' : '' }}>{{ $sbName }}{{ $codesLabelEdit }}</option>
+                                <option value="{{ $sbName }}" {{ $subbag->nama_subbag == $sbName ? 'selected' : '' }}>{{ $sbName }}</option>
                             @endforeach
                             <option value="Lainnya" {{ $isCustom ? 'selected' : '' }}>Lainnya</option>
                         </select>
