@@ -71,7 +71,7 @@ class PengaturanController extends Controller
 
         RiwayatAktivitas::create([
             'user_id' => Auth::user()->id,
-            'subbag_id' => Auth::user()->subbag_id,
+            'subbag_id' => Auth::user()->subbag_id ?? 0,
             'tipe_aksi' => 'UPDATE',
             'deskripsi' => 'Mengubah identitas aplikasi beserta sub-judulnya.'
         ]);
@@ -134,7 +134,7 @@ class PengaturanController extends Controller
 
         RiwayatAktivitas::create([
             'user_id' => $user->id,
-            'subbag_id' => $user->subbag_id,
+            'subbag_id' => $user->subbag_id ?? 0,
             'tipe_aksi' => 'UPDATE',
             'deskripsi' => 'Memperbarui profil akun (Nama/Sandi/Foto).'
         ]);

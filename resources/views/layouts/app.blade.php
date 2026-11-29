@@ -7,7 +7,8 @@
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Laravel') }}</title>
+    <title>{{ (isset($app_setting) && $app_setting->nama_aplikasi) ? $app_setting->nama_aplikasi . ' - BPK Jambi' : config('app.name', 'SIKANTI') }}</title>
+    @include('layouts.favicon')
 
     <!-- Scripts -->
     <script src="{{ asset('js/app.js') }}" defer></script>
